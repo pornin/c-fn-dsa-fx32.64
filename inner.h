@@ -5,9 +5,16 @@
 
 #include "fndsa.h"
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+
+/* The scalar and vector backends both assume 32-bit int and signed
+   arithmetic right shift. Fail the build instead of guessing. */
+#if CHAR_BIT != 8 || INT_MAX != 2147483647 || (-2 >> 1) != -1
+#error Unsupported integer representation or shift semantics
+#endif
 
 /*
  * Naming conventions
@@ -82,7 +89,7 @@
 #define TARGET_SSE2
 #endif
 
-#if FNDSA_AVX2 || FNDSA_SSE2
+#if FNDSA_AVX2 || FNDSA_SSE2 || defined __x86_64__ || defined _M_X64
 #include <immintrin.h>
 #if defined __GNUC__ || defined __clang__
 #include <x86intrin.h>
@@ -337,7 +344,8 @@ shake_next_u16(shake_context *sc)
 #if FNDSA_LITTLE_ENDIAN
 	uint8_t *d = (uint8_t *)(void *)sc;
 #if FNDSA_UNALIGNED_16
-	unsigned v = *(uint16_t *)(d + sc->dptr);
+	uint16_t v;
+	memcpy(&v, d + sc->dptr, sizeof v);
 #else
 	unsigned v = (unsigned)d[sc->dptr] | ((unsigned)d[sc->dptr + 1] << 8);
 #endif
@@ -376,7 +384,7 @@ shake_next_u64(shake_context *sc)
 	}
 	uint64_t x;
 #if FNDSA_LITTLE_ENDIAN && FNDSA_UNALIGNED_64
-	x = *(uint64_t *)((uint8_t *)(void *)sc + sc->dptr);
+	memcpy(&x, (uint8_t *)(void *)sc + sc->dptr, sizeof x);
 #else
 	size_t j = sc->dptr >> 3;
 	unsigned n = sc->dptr & 7;

@@ -46,7 +46,7 @@
 # and temperature.
 
 CC = clang
-CFLAGS = -W -Wextra -Wundef -Wshadow -O2
+CFLAGS = -W -Wextra -Wundef -Wshadow -O2 -fno-strict-aliasing
 LD = clang
 LDFLAGS =
 LIBS =
@@ -93,7 +93,7 @@ util.o: util.c fndsa.h inner.h
 util_mrm.o: util_mrm.c fndsa.h inner.h
 	$(CC) $(CFLAGS) -c -o util_mrm.o util_mrm.c
 
-kgen.o: kgen.c fndsa.h kgen_inner.h inner.h
+kgen.o: kgen.c fndsa.h kgen_inner.h inner.h kgen_bounds.h
 	$(CC) $(CFLAGS) -c -o kgen.o kgen.c
 
 kgen_fxp.o: kgen_fxp.c fndsa.h kgen_inner.h inner.h
