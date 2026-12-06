@@ -58,7 +58,12 @@ has_avx2(void)
 	/* __get_cpuid_count() includes a check that CPUID is callable,
 	   and that the requested leaf number is available. */
 	unsigned eax, ebx, ecx, edx;
-	if (__get_cpuid_count(7, 0, &eax, &ebx, &ecx, &edx)) {
+	if (__get_cpuid(1, &eax, &ebx, &ecx, &edx)
+		&& (ecx & (1u << 27)) != 0 /* OSXSAVE */
+		&& __get_cpuid(0x80000001u, &eax, &ebx, &ecx, &edx)
+		&& (ecx & (1u << 5)) != 0 /* LZCNT */
+		&& __get_cpuid_count(7, 0, &eax, &ebx, &ecx, &edx))
+	{
 		/* Check AVX2 support by the hardware. */
 		if ((ebx & (1 << 5)) != 0) {
 			/* Also check that YMM registers have not been
@@ -76,6 +81,20 @@ has_avx2(void)
 	/* Check that CPUID leaf 7 is accessible. */
 	__cpuid(rr, 0);
 	if (rr[0] < 7) {
+		return 0;
+	}
+	/* Require OSXSAVE before XGETBV, and the second feature in
+	   TARGET_AVX2 (LZCNT). */
+	__cpuid(rr, 1);
+	if ((rr[2] & (1 << 27)) == 0) {
+		return 0;
+	}
+	__cpuid(rr, (int)0x80000000u);
+	if ((unsigned)rr[0] < 0x80000001u) {
+		return 0;
+	}
+	__cpuid(rr, (int)0x80000001u);
+	if ((rr[2] & (1 << 5)) == 0) {
 		return 0;
 	}
 	/* Check that the hardware supports AVX2. */

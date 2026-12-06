@@ -46,7 +46,7 @@
 # and temperature.
 
 CC = clang
-CFLAGS = -W -Wextra -Wundef -Wshadow -O2
+CFLAGS = -W -Wextra -Wundef -Wshadow -O2 -fno-strict-aliasing
 LD = clang
 LDFLAGS =
 LIBS =

@@ -129,7 +129,7 @@ sign_mrm(const void *sign_key, size_t sign_key_len,
 	rehash_seed(seedbuf, embedded, embedded_len);
 
 #if FNDSA_STATS
-	fndsa_starts_start_sign(logn, sign_key, mu, seedbuf);
+	fndsa_stats_start_sign(logn, sign_key, mu, seedbuf);
 #endif
 
 	fndsa_variant_mrm fvm = {

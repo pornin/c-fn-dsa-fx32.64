@@ -15,7 +15,7 @@
  *
  * Each fixed-point value is represented over 96 bits (12 bytes).
  * For representation x, mathematical value is:
- *    signed(x[2]) + x[1]/2^32 + x[2]/2^64
+ *    signed(x[2]) + x[1]/2^32 + x[0]/2^64
  * (top word x[2] is interpreted as a signed value)
  */
 typedef uint32_t rx[3];
@@ -126,7 +126,7 @@ rx_neg(rx d, const rx a)
 }
 
 /* d <- a*b
-   Rounding toward -infinity is applied. */
+   Rounded to nearest, with ties toward +infinity. */
 #if FNDSA_ASM_CORTEXM4
 #define rx_mul   fndsa_rx_mul
 void rx_mul(rx d, const rx a, const rx b);
@@ -228,7 +228,7 @@ rx_mul(rx d, const rx a, const rx b)
 #endif
 
 /* d <- a*a
-   Rounding toward -infinity is applied. */
+   Rounded to nearest, with ties toward +infinity. */
 static inline void
 rx_sqr(rx d, const rx a)
 {
@@ -237,7 +237,7 @@ rx_sqr(rx d, const rx a)
 
 /* d <- a*b
    Operand b is in [0,1], passed as an integer (scaled by 2^64).
-   Rounding toward -infinity is applied. */
+   Rounded to nearest, with ties toward +infinity. */
 #if FNDSA_ASM_CORTEXM4
 #define rx_mul_ufrac   fndsa_rx_mul_ufrac
 void rx_mul_ufrac(rx d, const rx a, uint64_t b);
@@ -323,7 +323,7 @@ rx_mul_ufrac(rx d, const rx a, uint64_t b)
 /* return a*b
    The two operands and the returned value, all in [0,1], are represented
    by integers, with scaling by 2^64.
-   Rounding toward -infinity is applied. */
+   Rounded to nearest, with ties toward +infinity. */
 static inline uint64_t
 rx_mul_ufrac_ufrac(uint64_t a, uint64_t b)
 {
@@ -369,7 +369,8 @@ rx_mul_ufrac_ufrac(uint64_t a, uint64_t b)
    Special conditions:
      - operands must be such that there is no overflow
      - divisor must be positive
-   Output is approximate but should be within 2^(-51) of exact result. */
+   Output is approximate: normalization and reciprocal rounding introduce
+   a quotient-dependent error, not a uniform absolute 2^(-51) bound. */
 #define rx_div_spec   fndsa_rx_div_spec
 void rx_div_spec(rx d, const rx a, const rx b);
 

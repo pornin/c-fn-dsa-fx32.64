@@ -4,7 +4,7 @@
 
 #include "sign_inner.h"
 
-#if defined __clang__ && defined __hash_builtin
+#if defined __clang__ && defined __has_builtin
 #if __has_builtin(__builtin_clz)
 #define clz32_nonzero(x)   __builtin_clz(x)
 #endif
