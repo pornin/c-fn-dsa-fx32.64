@@ -54,7 +54,7 @@ util.obj: util.c fndsa.h inner.h
 util_mrm.obj: util_mrm.c fndsa.h inner.h
 	$(CC) $(CFLAGS) /c /Fo:util_mrm.obj util_mrm.c
 
-kgen.obj: kgen.c fndsa.h kgen_inner.h inner.h
+kgen.obj: kgen.c fndsa.h kgen_inner.h inner.h kgen_bounds.h
 	$(CC) $(CFLAGS) /c /Fo:kgen.obj kgen.c
 
 kgen_fxp.obj: kgen_fxp.c fndsa.h kgen_inner.h inner.h

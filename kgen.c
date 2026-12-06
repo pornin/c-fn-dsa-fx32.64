@@ -3,6 +3,7 @@
  */
 
 #include "kgen_inner.h"
+#include "kgen_bounds.h"
 
 static void
 keygen_inner(unsigned logn, const void *seed, size_t seed_len,
@@ -65,6 +66,10 @@ keygen_inner(unsigned logn, const void *seed, size_t seed_len,
 		   already ensured that coefficients of f and g fit in
 		   the expected number of bits. We do not have to check
 		   these properties again. */
+
+		if (logn == 9 && !check_bounds512(f, g, tmp, (int8_t *)tmp + n)) {
+			continue;
+		}
 
 		/* We have F and G at the start of tmp. We encode the
 		   private and public keys. */
@@ -183,6 +188,10 @@ avx2_keygen_inner(unsigned logn, const void *seed, size_t seed_len,
 		   already ensured that coefficients of f and g fit in
 		   the expected number of bits. We do not have to check
 		   these properties again. */
+
+		if (logn == 9 && !check_bounds512(f, g, tmp, (int8_t *)tmp + n)) {
+			continue;
+		}
 
 		/* We have F and G at the start of tmp. We encode the
 		   private and public keys. */
