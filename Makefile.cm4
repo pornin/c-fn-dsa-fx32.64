@@ -13,7 +13,7 @@
 # the OBJ_ASM variable below.
 
 CC = arm-linux-gcc
-CFLAGS = -W -Wextra -Wundef -Wshadow -O2 -DFNDSA_ASM_CORTEXM4=1
+CFLAGS = -W -Wextra -Wundef -Wshadow -O2 -fno-strict-aliasing -DFNDSA_ASM_CORTEXM4=1
 LD = arm-linux-gcc
 LDFLAGS =
 LIBS =

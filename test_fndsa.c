@@ -3125,8 +3125,10 @@ test_rx(void)
 				break;
 			}
 			/* Right-shift dividend and divisor by some amount. */
-			rx_div2e(u, u, ctr & 31);
-			rx_div2e(v, v, ctr & 31);
+			if ((ctr & 31) != 0) {
+				rx_div2e(u, u, ctr & 31);
+				rx_div2e(v, v, ctr & 31);
+			}
 			if ((ctr & 32) != 0) {
 				u[0] = u[1];
 				u[1] = u[2];
